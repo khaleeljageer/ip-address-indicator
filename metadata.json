@@ -1,7 +1,7 @@
 {
   "uuid": "ip-address-indicator@khaleeljageer.github.io",
   "name": "IP Address Indicator",
-  "description": "Shows your active WiFi and LAN IP addresses in the top bar, each labelled (WiFi/LAN), and updated live on network changes. Click the label to copy the address(es) to the clipboard. Preferences: toggle labels, optional IPv6, a custom separator, and a per-interface show/hide list. Reads local state from NetworkManager only; makes no network requests.",
+  "description": "Shows your active WiFi and LAN IP addresses in the top bar, each labelled (WiFi/LAN), updated live on network changes.\n\nClipboard: clicking the indicator copies the shown address(es) to the clipboard. The extension only writes to the clipboard in response to that click — it never reads the clipboard, includes no keyboard shortcuts, and sends nothing over the network.\n\nPreferences: toggle the WiFi/LAN labels, optionally include IPv6, set a custom separator, and hide specific interfaces. Reads local state from NetworkManager only.",
   "shell-version": ["45", "46", "47", "48", "49", "50"],
   "url": "https://github.com/khaleeljageer/ip-address-indicator",
   "settings-schema": "org.gnome.shell.extensions.ip-address-indicator",
