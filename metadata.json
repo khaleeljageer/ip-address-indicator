@@ -1,0 +1,9 @@
+{
+  "uuid": "ip-address-indicator@khaleeljageer.github.io",
+  "name": "IP Address Indicator",
+  "description": "Shows your active WiFi and LAN IP addresses in the top bar, each labelled (WiFi/LAN), and updated live on network changes. Click the label to copy the address(es) to the clipboard. Preferences: toggle labels, optional IPv6, a custom separator, and a per-interface show/hide list. Reads local state from NetworkManager only; makes no network requests.",
+  "shell-version": ["45", "46", "47", "48", "49", "50"],
+  "url": "https://github.com/khaleeljageer/ip-address-indicator",
+  "settings-schema": "org.gnome.shell.extensions.ip-address-indicator",
+  "version-name": "3.0"
+}
