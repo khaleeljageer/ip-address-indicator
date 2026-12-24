@@ -10,6 +10,27 @@ changes. **Click the label to copy** the address(es) to the clipboard.
   `WiFi 192.168.1.42  |  LAN 10.0.0.5`.
 - Falls back to `No IP` when nothing has a routable address.
 
+## Supported versions
+
+GNOME Shell 42 and later. GNOME 45 changed the extension module format, so
+there are two packages, both built from the same source by `./build.sh`
+(needs `zip` and `glib-compile-schemas`):
+
+| GNOME Shell | Package in `dist/` |
+| --- | --- |
+| 45 – 50 | `ip-address-indicator-45+.shell-extension.zip` |
+| 42 – 44 | `ip-address-indicator-42-44.shell-extension.zip` |
+
+Install the one matching your `gnome-shell --version`, then log out and in:
+
+```sh
+gnome-extensions install --force dist/<package>
+gnome-extensions enable ip-address-indicator@khaleeljageer.github.io
+```
+
+The files in the repository root are the GNOME 45+ version. When releasing,
+upload both packages to extensions.gnome.org.
+
 ## Preferences
 
 Open with `gnome-extensions prefs ip-address-indicator@<namespace>` or from

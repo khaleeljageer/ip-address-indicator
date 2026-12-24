@@ -1,9 +1,20 @@
 import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
+import Gtk from 'gi://Gtk';
 import NM from 'gi://NM';
 
-import {ExtensionPreferences, gettext as _}
-    from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
+import {ExtensionPreferences, gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
+
+// Adw.SwitchRow needs GNOME 45 and Adw.EntryRow GNOME 43, so build the
+// equivalents from Adw.ActionRow to support GNOME 42.
+function createRow(title, subtitle, widget) {
+    widget.valign = Gtk.Align.CENTER;
+    const row = new Adw.ActionRow({title, activatable_widget: widget});
+    if (subtitle)
+        row.subtitle = subtitle;
+    row.add_suffix(widget);
+    return row;
+}
 
 export default class IpAddrPrefs extends ExtensionPreferences {
     fillPreferencesWindow(window) {
@@ -15,33 +26,26 @@ export default class IpAddrPrefs extends ExtensionPreferences {
         const display = new Adw.PreferencesGroup({title: _('Display')});
         page.add(display);
 
-        const labelsRow = new Adw.SwitchRow({
-            title: _('Show interface labels'),
-            subtitle: _('Prefix each address with WiFi or LAN'),
-        });
-        display.add(labelsRow);
-        settings.bind('show-labels', labelsRow, 'active',
+        const labelsSwitch = new Gtk.Switch();
+        display.add(createRow(
+            _('Show interface labels'),
+            _('Prefix each address with WiFi or LAN'),
+            labelsSwitch));
+        settings.bind('show-labels', labelsSwitch, 'active',
             Gio.SettingsBindFlags.DEFAULT);
 
-        const ipv6Row = new Adw.SwitchRow({
-            title: _('Include IPv6 addresses'),
-            subtitle: _('Also show global IPv6 (link-local excluded)'),
-        });
-        display.add(ipv6Row);
-        settings.bind('show-ipv6', ipv6Row, 'active',
+        const ipv6Switch = new Gtk.Switch();
+        display.add(createRow(
+            _('Include IPv6 addresses'),
+            _('Also show global IPv6 (link-local excluded)'),
+            ipv6Switch));
+        settings.bind('show-ipv6', ipv6Switch, 'active',
             Gio.SettingsBindFlags.DEFAULT);
 
-        const sepRow = new Adw.EntryRow({title: _('Group separator')});
-        sepRow.set_text(settings.get_string('separator'));
-        sepRow.connect('changed', () => {
-            settings.set_string('separator', sepRow.get_text());
-        });
-        settings.connect('changed::separator', () => {
-            const value = settings.get_string('separator');
-            if (value !== sepRow.get_text())
-                sepRow.set_text(value);
-        });
-        display.add(sepRow);
+        const sepEntry = new Gtk.Entry();
+        display.add(createRow(_('Group separator'), null, sepEntry));
+        settings.bind('separator', sepEntry, 'text',
+            Gio.SettingsBindFlags.DEFAULT);
 
         const ifGroup = new Adw.PreferencesGroup({
             title: _('Interfaces'),
@@ -83,20 +87,19 @@ export default class IpAddrPrefs extends ExtensionPreferences {
             }
 
             for (const name of names) {
-                const row = new Adw.SwitchRow({
-                    title: name,
-                    subtitle: kindOf.get(name) ?? _('not currently connected'),
-                    active: !hidden.has(name),
-                });
-                row.connect('notify::active', () => {
+                const toggle = new Gtk.Switch({active: !hidden.has(name)});
+                toggle.connect('notify::active', () => {
                     const set = new Set(settings.get_strv('hidden-interfaces'));
-                    if (row.active)
+                    if (toggle.active)
                         set.delete(name);
                     else
                         set.add(name);
                     settings.set_strv('hidden-interfaces', [...set]);
                 });
-                group.add(row);
+                group.add(createRow(
+                    name,
+                    kindOf.get(name) ?? _('not currently connected'),
+                    toggle));
             }
         });
     }

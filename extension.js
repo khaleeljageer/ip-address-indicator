@@ -15,6 +15,12 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+// NM.Device.disconnect() takes the network device offline and shadows
+// GObject's signal disconnect(), so call the GObject one explicitly.
+function disconnectSignal(obj, id) {
+    GObject.Object.prototype.disconnect.call(obj, id);
+}
+
 const IpIndicator = GObject.registerClass(
 class IpIndicator extends PanelMenu.Button {
     _init() {
@@ -130,7 +136,7 @@ export default class IpAddrExtension extends Extension {
         if (this._nm) {
             for (const [dev, ids] of this._deviceSignals) {
                 for (const id of ids)
-                    dev.disconnect(id);
+                    disconnectSignal(dev, id);
             }
             for (const id of this._clientSignals)
                 this._nm.disconnect(id);
@@ -151,7 +157,7 @@ export default class IpAddrExtension extends Extension {
         for (const dev of [...this._deviceSignals.keys()]) {
             if (!current.has(dev)) {
                 for (const id of this._deviceSignals.get(dev))
-                    dev.disconnect(id);
+                    disconnectSignal(dev, id);
                 this._deviceSignals.delete(dev);
             }
         }
